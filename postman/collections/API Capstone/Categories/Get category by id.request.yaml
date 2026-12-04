@@ -1,0 +1,25 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/categories/:category_id'
+order: 4000
+pathVariables:
+  - key: category_id
+    value: '{{created_category_id}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      const schema = {
+        type: 'object',
+        required: ['id', 'name'],
+        additionalProperties: false,
+        properties: {
+          id: { type: 'integer' },
+          name: { type: 'string', minLength: 1 },
+        },
+      };
+
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('response matches the category schema', () => pm.response.to.have.jsonSchema(schema));
+      pm.test('returns the created category', () => {
+        pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get('created_category_id'));
+      });
