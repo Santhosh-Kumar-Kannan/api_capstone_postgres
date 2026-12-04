@@ -14,7 +14,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 # The app refuses to import without DATABASE_URL. The tests never use that
-# engine (get_db is overridden below), so a placeholder is enough when there is no .env.
+# engine (get_db is overridden below), so a placeholder is enough.
 os.environ.setdefault("DATABASE_URL", "sqlite://")
 
 from app.database import Base, get_db  # noqa: E402

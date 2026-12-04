@@ -4,15 +4,13 @@ One expense, start to finish: create it, fetch it, update it, delete it.
 
 ## Before you start
 
-Seed the database and start the server (see the [README](README.md)):
+Start the app (see the [README](README.md)); it seeds the database on first start:
 
 ```
-docker compose up -d db
-python -m app.seed
-fastapi dev app/main.py
+docker compose up --build -d
 ```
 
-Then, in a second terminal, set the base URL once:
+Then set the base URL once:
 
 ```
 BASE_URL=http://127.0.0.1:8000

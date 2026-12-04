@@ -1,15 +1,13 @@
+name: api_capstone_postgres
+
 services:
   db:
     image: postgres:17
-    environment:
-      # Values come from the .env file next to this one (see .env.example).
-      POSTGRES_USER: ${POSTGRES_USER:?Copy .env.example to .env first}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
-      POSTGRES_DB: ${POSTGRES_DB:?Copy .env.example to .env first}
+    env_file: .env  # POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB
     volumes:
       - db-data:/var/lib/postgresql/data
     ports:
-      # Published on this machine only, so `fastapi dev` and pytest can reach it.
+      # Published on this machine only, for database tools and the optional PostgreSQL test run.
       - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -21,9 +19,7 @@ services:
   api:
     build: .
     image: api-capstone-postgres
-    environment:
-      # `db` is the service above; containers reach each other by service name.
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    env_file: .env  # DATABASE_URL
     depends_on:
       db:
         condition: service_healthy

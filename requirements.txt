@@ -1,6 +1,5 @@
 fastapi[standard]==0.165.0
 SQLAlchemy==2.1.9
 psycopg[binary]==3.3.9
-python-dotenv==1.2.4
 strawberry-graphql[fastapi]==0.341.3
 pytest==9.2.0

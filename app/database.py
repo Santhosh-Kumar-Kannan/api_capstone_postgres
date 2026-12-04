@@ -3,19 +3,16 @@
 import os
 from collections.abc import Generator
 
-from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-# Reads .env into the environment when the app runs on this machine. In Docker
-# there is no .env file; compose.yaml sets DATABASE_URL on the container.
-load_dotenv()
-
+# Configuration comes in at run time: Docker sets DATABASE_URL on the
+# container from the .env file (see compose.yaml and the README).
 try:
     DATABASE_URL = os.environ["DATABASE_URL"]
 except KeyError:
     raise RuntimeError(
-        "DATABASE_URL is not set. Copy .env.example to .env and set a password."
+        "DATABASE_URL is not set. Run the app with Docker; see the README."
     ) from None
 
 engine = create_engine(DATABASE_URL)
