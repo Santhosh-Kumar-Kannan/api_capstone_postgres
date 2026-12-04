@@ -5,6 +5,15 @@ PostgreSQL, with a single-page frontend (`app/static/index.html`) served by the
 same app. It is the PostgreSQL version of
 [api_capstone](https://github.com/Santhosh-Kumar-Kannan/api_capstone), which uses SQLite.
 
+## Configuration
+
+The database user, password and name come from a `.env` file, which is not
+committed. Create it once and set a password of your own:
+
+```
+cp .env.example .env
+```
+
 ## Run with Docker
 
 Needs only Docker. This starts PostgreSQL and the app, and seeds the database
@@ -34,13 +43,12 @@ python -m app.seed
 fastapi dev app/main.py
 ```
 
-The app connects to the address in the `DATABASE_URL` environment variable.
-Without it, it uses the `db` service above:
-`postgresql+psycopg://capstone:capstone@127.0.0.1:5432/capstone`.
+The app reads `DATABASE_URL` from `.env`, which points at the `db` service
+above through `127.0.0.1:5432`.
 
-The database password defaults to `capstone`, for local use only. To change it,
-set `POSTGRES_PASSWORD` before the first `docker compose up`, and use the same
-password in `DATABASE_URL` when running the app locally.
+PostgreSQL sets its password only when the data volume is first created. To
+change it later, update `.env` and recreate the volume with
+`docker compose down -v` (this deletes the data).
 
 ## Tests
 
@@ -54,5 +62,5 @@ database for them and point `TEST_DATABASE_URL` at it:
 
 ```
 docker compose exec db createdb -U capstone capstone_test
-TEST_DATABASE_URL=postgresql+psycopg://capstone:capstone@127.0.0.1:5432/capstone_test pytest
+TEST_DATABASE_URL=postgresql+psycopg://capstone:<your password>@127.0.0.1:5432/capstone_test pytest
 ```
