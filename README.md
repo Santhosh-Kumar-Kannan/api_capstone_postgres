@@ -1,13 +1,32 @@
-# API Capstone
+# API Capstone (PostgreSQL)
 
-FastAPI application exposing REST and GraphQL (Strawberry) over SQLAlchemy, with a
-single-page frontend (`app/static/index.html`) served by the same app.
+FastAPI application exposing REST and GraphQL (Strawberry) over SQLAlchemy and
+PostgreSQL, with a single-page frontend (`app/static/index.html`) served by the
+same app. It is the PostgreSQL version of
+[api_capstone](https://github.com/Santhosh-Kumar-Kannan/api_capstone), which uses SQLite.
 
-## Setup
+## Run with Docker
 
-Requires Python 3.11 or newer.
+Needs only Docker. This starts PostgreSQL and the app, and seeds the database
+on first start:
 
 ```
+docker compose up --build
+```
+
+- Web page: http://127.0.0.1:8000/
+- REST docs: http://127.0.0.1:8000/docs
+- GraphQL: http://127.0.0.1:8000/graphql
+
+Data is kept in a Docker volume, so it survives `docker compose down`; use
+`docker compose down -v` to delete it and start fresh.
+
+## Run the app locally
+
+Requires Python 3.11 or newer, and Docker for the database.
+
+```
+docker compose up -d db
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -15,25 +34,25 @@ python -m app.seed
 fastapi dev app/main.py
 ```
 
-- Web page: http://127.0.0.1:8000/
-- REST docs: http://127.0.0.1:8000/docs
-- GraphQL: http://127.0.0.1:8000/graphql
+The app connects to the address in the `DATABASE_URL` environment variable.
+Without it, it uses the `db` service above:
+`postgresql+psycopg://capstone:capstone@127.0.0.1:5432/capstone`.
 
-## Run with Docker
+The database password defaults to `capstone`, for local use only. To change it,
+set `POSTGRES_PASSWORD` before the first `docker compose up`, and use the same
+password in `DATABASE_URL` when running the app locally.
 
-No Python setup needed, only Docker:
-
-```
-docker compose up --build
-```
-
-The container seeds the database on first start and serves the app at
-http://127.0.0.1:8000/. Data is kept in a Docker volume, so it survives
-`docker compose down`; use `docker compose down -v` to delete it and start fresh.
-
-Without Compose:
+## Tests
 
 ```
-docker build -t api-capstone .
-docker run -p 8000:8000 -v api-data:/data api-capstone
+pytest
+```
+
+The tests use an in-memory SQLite database, so they need no database server
+and never touch your data. To run the same tests against PostgreSQL, create a
+database for them and point `TEST_DATABASE_URL` at it:
+
+```
+docker compose exec db createdb -U capstone capstone_test
+TEST_DATABASE_URL=postgresql+psycopg://capstone:capstone@127.0.0.1:5432/capstone_test pytest
 ```

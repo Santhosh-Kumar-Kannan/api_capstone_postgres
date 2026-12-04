@@ -7,6 +7,7 @@ One expense, start to finish: create it, fetch it, update it, delete it.
 Seed the database and start the server (see the [README](README.md)):
 
 ```
+docker compose up -d db
 python -m app.seed
 fastapi dev app/main.py
 ```
